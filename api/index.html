@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pneumonia Detection</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f6fa; color: #172b45; font-family: system-ui, sans-serif; }
+    main { max-width: 760px; margin: 64px auto; padding: 24px; }
+    .tag { color: #156c68; font-weight: 650; font-size: 14px; }
+    h1 { font-size: clamp(30px, 6vw, 44px); letter-spacing: -1.5px; margin: 14px 0; }
+    p { line-height: 1.65; color: #53647a; }
+    .card { background: white; border: 1px solid #dce4ee; border-radius: 20px; padding: 28px; margin: 28px 0; }
+    label { display: block; font-weight: 650; margin-bottom: 14px; }
+    input { width: 100%; padding: 18px; border: 1px dashed #9baec4; border-radius: 10px; }
+    input::file-selector-button { background: #e8f3f2; color: #156c68; border: 0; padding: 10px; border-radius: 6px; margin-right: 12px; cursor: pointer; }
+    img { display: block; max-width: 100%; max-height: 380px; margin: 20px auto; border-radius: 10px; }
+    [hidden] { display: none; }
+    .notice { padding: 14px 18px; border-radius: 10px; background: #fff6df; color: #75551b; font-size: 14px; }
+    a { color: #156c68; font-weight: 600; }
+    footer { display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="tag">PROJET EXPÉRIMENTAL · RADIOGRAPHIE THORACIQUE</span>
+    <h1>Pneumonia Detection</h1>
+    <p>Une interface simple pour préparer l’analyse d’une radiographie thoracique.</p>
+    <section class="card" aria-label="Aperçu de la radiographie">
+      <label for="image">Choisir une radiographie</label>
+      <input id="image" type="file" accept="image/jpeg,image/png">
+      <p id="status" role="status">Formats acceptés : JPG et PNG, 10 Mo maximum. L’aperçu reste dans votre navigateur.</p>
+      <img id="preview" alt="Aperçu de la radiographie sélectionnée" hidden>
+      <p class="notice">La prédiction n’est pas encore disponible : le modèle n’est pas connecté à cette interface. Aucun diagnostic n’est fourni.</p>
+    </section>
+    <footer>
+      <a href="/docs">Documentation de l’API</a>
+      <a href="/health">État du service</a>
+    </footer>
+  </main>
+  <script>
+    const picker = document.getElementById('image');
+    const preview = document.getElementById('preview');
+    const status = document.getElementById('status');
+    let imageUrl;
+    picker.addEventListener('change', () => {
+      if (imageUrl) URL.revokeObjectURL(imageUrl);
+      preview.hidden = true;
+      preview.removeAttribute('src');
+      const file = picker.files[0];
+      if (!file) {
+        status.textContent = 'Formats acceptés : JPG et PNG, 10 Mo maximum. L’aperçu reste dans votre navigateur.';
+        return;
+      }
+      if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+        status.textContent = 'Choisissez une image JPG ou PNG de 10 Mo maximum.';
+        return;
+      }
+      imageUrl = URL.createObjectURL(file);
+      preview.src = imageUrl;
+      preview.hidden = false;
+      status.textContent = 'Aperçu local : ' + file.name + '. Aucune image n’a été envoyée au serveur.';
+    });
+    preview.addEventListener('error', () => {
+      preview.hidden = true;
+      status.textContent = 'Impossible de lire cette image. Choisissez un autre fichier JPG ou PNG.';
+    });
+  </script>
+</body>
+</html>
