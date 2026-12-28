@@ -1,0 +1,14 @@
+.git
+.ipynb_checkpoints
+__pycache__
+**/__pycache__
+*.pyc
+.env
+.venv
+venv
+chest_xray
+archive.zip
+model_weights
+*.h5
+*.keras
+*.ipynb
